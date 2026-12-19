@@ -1,5 +1,7 @@
 # Avatcado MCP server
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 ![Node 22, 24 and 26](https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026-356b46)
 ![MCP stdio](https://img.shields.io/badge/MCP-stdio-185a7d)
 [![MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
