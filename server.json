@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.avatcado/avatcado-mcp",
+  "title": "Avatcado",
+  "description": "Check VAT, GST, EORI and rates. Manage webhook deliveries with explicit approval.",
+  "repository": {
+    "url": "https://github.com/avatcado/avatcado-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@avatcado/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "AVATCADO_API_KEY",
+          "description": "Server-side Avatcado API key. Use a test key for simulated registration checks.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

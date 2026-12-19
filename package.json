@@ -1,0 +1,63 @@
+{
+  "name": "@avatcado/mcp",
+  "version": "0.1.0",
+  "description": "Local MCP server for Avatcado VAT, GST, EORI, rates, batches and webhook operations",
+  "author": "Remco de Jongh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/avatcado/avatcado-mcp.git"
+  },
+  "homepage": "https://github.com/avatcado/avatcado-mcp#readme",
+  "bugs": "https://github.com/avatcado/avatcado-mcp/issues",
+  "mcpName": "io.github.avatcado/avatcado-mcp",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "avatcado",
+    "vat",
+    "gst",
+    "eori",
+    "tax",
+    "webhooks"
+  ],
+  "type": "module",
+  "bin": {
+    "avatcado-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "server.json",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": "^22.14.0 || ^24.0.0 || ^26.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "node scripts/test.mjs",
+    "check": "npm run build && npm test && node examples/offline.mjs",
+    "verify:package": "sh scripts/check.sh",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": {
+    "@avatcado/node": "^0.10.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
