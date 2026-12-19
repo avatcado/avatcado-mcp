@@ -8,19 +8,17 @@
 
 Check VAT, GST and EORI registrations, compare VAT rates and inspect webhook delivery status from an MCP host. The server runs locally over standard input and output. It exposes eight read-only tools by default. Six optional actions require operator permission and a separate approval prompt for each call.
 
-## Release status
-
-This repository contains the `0.1.0` candidate for `@avatcado/mcp`. The npm package and MCP Registry listing are pending. The [local verification guide](CONTRIBUTING.md) explains how to build and use the candidate before release.
+This guide covers 0.1.0. These instructions use `@avatcado/mcp` directly. They require no MCP Registry listing. See the [local verification guide](CONTRIBUTING.md) for a source build.
 
 ## Try the offline demo
 
-Use Node.js 22.14 or newer on the 22 line, 24 or 26. After publication, install a pinned version in a dedicated directory.
+Use Node.js 22.14 or newer on the 22 line, 24 or 26. Install a pinned version in a dedicated directory.
 
 ```sh
 npm install --save-exact @avatcado/mcp@0.1.0
 ```
 
-For a local candidate, use the consumer directory printed by `sh scripts/check.sh artifacts`. From either installation, point an MCP host at the installed CLI. Replace the absolute path with your installation path. Hosts may name the server configuration section differently.
+For a local build, use the consumer directory printed by `sh scripts/check.sh artifacts`. From either installation, point an MCP host at the installed CLI. Replace the absolute path with your installation path. Hosts may name the server configuration section differently.
 
 ```json
 {
