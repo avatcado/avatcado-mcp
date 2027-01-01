@@ -28,6 +28,11 @@ function id(value) {
   assert.ok(Number.isSafeInteger(Number(value)));
   return Number(value);
 }
+// Restrict follow-up releases to the existing stable patch line.
+function patchNumber(version) {
+  assert.match(version, /^0\.1\.(?:0|[1-9]\d{0,3})$/);
+  return Number(version.slice(4));
+}
 export function parseRelease(env) {
   assert.equal(env.RELEASE_ENABLED, "true");
   assert.equal(env.GITHUB_REPOSITORY, repository);
@@ -58,7 +63,7 @@ export function parseRelease(env) {
   assert.match(input.commit, sha);
   assert.equal(input.commit, env.GITHUB_SHA);
   assert.match(input.digest, /^[0-9a-f]{64}$/);
-  assert.equal(input.version, "0.1.0");
+  if (patchNumber(input.version)) assert.equal(bootstrapMode(env), "");
   assert.ok(Object.values(input).every((value) => typeof value === "string"));
   return input;
 }
@@ -320,10 +325,16 @@ export function contents(data) {
   return entries;
 }
 
-export function checkCopy(readme, notes) {
-  const start = "# Changelog\n\n## Unreleased\n\n## 0.1.0\n\n";
+export function checkCopy(readme, notes, version = "0.1.0") {
+  const patch = patchNumber(version);
+  const start = "# Changelog\n\n## Unreleased\n\n## " + version + "\n\n";
   assert.ok(notes.startsWith(start));
-  const body = notes.slice(start.length);
+  let body = notes.slice(start.length);
+  if (patch) {
+    const boundary = body.indexOf("\n\n## 0.1." + (patch - 1) + "\n\n");
+    assert.ok(boundary > 0);
+    body = body.slice(0, boundary);
+  }
   assert.ok(body.trim() && !/^## /m.test(body));
   assert.ok(readme.includes(packageName));
   assert.doesNotMatch(
@@ -338,9 +349,10 @@ export function checkContents(entries, notes) {
   const text = (name) =>
     new TextDecoder("utf-8", { fatal: true }).decode(files.get("package/" + name));
   const readme = text("README.md");
-  checkCopy(readme, notes);
+
   const expected = ["README.md", "LICENSE", "package.json"];
   const pkg = JSON.parse(text("package.json"));
+  checkCopy(readme, notes, pkg.version);
   assert.equal(pkg.license, "MIT");
   for (const script of ["preinstall", "install", "postinstall", "prepare"])
     assert.ok(!Object.hasOwn(pkg.scripts ?? {}, script));
@@ -449,16 +461,35 @@ export async function releaseState(input, request = fetch, reconciliation) {
   // maintainer. A missing project or an unexpected prior version is a hold.
   const placeholder = "0.0.0-stage";
   const versions = Object.keys(all.versions);
+  const patch = patchNumber(input.version);
+  const predecessor = patch ? "0.1." + (patch - 1) : placeholder;
   assert.ok(
-    versions.length > 0 && versions.every((v) => v === placeholder || v === input.version),
+    versions.length > 0 && versions.every((v) => v === placeholder || patchNumber(v) <= patch),
   );
+  for (let n = 0; n < patch; n++) {
+    const v = "0.1." + n;
+    const previous = all.versions[v];
+    assert.equal(previous.name, packageName);
+    assert.equal(previous.version, v);
+    assert.ok(!previous.private && !Object.hasOwn(previous, "deprecated"));
+    assert.equal(
+      previous.dist.tarball,
+      registry + "/" + packageName + "/-/" + baseName + "-" + v + ".tgz",
+    );
+    assert.match(previous.dist.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
+    if (n === 0)
+      assert.equal(
+        previous.dist.integrity,
+        "sha512-wd7HUPvVtRCTH+qqQ/0J66LLm9chhWlDYur6UmX1v/qsQOuT9SXwZ9Sut1IMbNfPTFMXS3TudkcXUIffp9wOag==",
+      );
+  }
   if (versions.includes(placeholder)) {
     assert.equal(all.versions[placeholder].name, packageName);
     assert.equal(all.versions[placeholder].version, placeholder);
   }
   const item = all.versions[input.version];
   if (!item) {
-    assert.equal(latest, placeholder);
+    assert.equal(latest, predecessor);
     return "absent";
   }
   assert.equal(item.name, packageName);
