@@ -95,7 +95,7 @@ export async function project<T extends { meta: { requestId: string } }>(
 
 const registry = z.enum([
   "vies", "hmrc", "bfs", "brreg", "abr", "ec_eos", "test",
-  "anaf", "ares", "dgfip", "fssr", "furs", "kbo", "porezna", "prh", "rik", "vid",
+  "aeat", "anaf", "ares", "dgfip", "fssr", "furs", "kbo", "porezna", "prh", "rik", "skat", "vid",
 ]);
 const freshness = z.enum(["live", "cached", "unavailable", "degraded", "fallback"]);
 const countryCode = z.string().regex(/^[A-Z]{2}$/);
