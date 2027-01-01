@@ -51,7 +51,7 @@ export function createAvatcadoServer(options: ServerOptions): McpServer {
   const vatContext = (args: { cache?: boolean; requesterVatNumber?: string }, mode: "test" | null) =>
     ({ testKey, mode, cache: args.cache ?? !args.requesterVatNumber });
   const approvals = new Approvals();
-  const server = new McpServer({ name: "avatcado", title: "Avatcado", version: "0.1.0" }, {
+  const server = new McpServer({ name: "avatcado", title: "Avatcado", version: "0.1.1" }, {
     capabilities: { tools: { listChanged: false } },
     instructions: "Submit only numbers you may share. Simulated or uncertain answers require review. " +
       "Read tools can use account allowances. Every write needs separate human approval.",
