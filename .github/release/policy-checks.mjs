@@ -724,3 +724,45 @@ test("sign exactly one approved archive and bind the SLSA bundle to the protecte
   ])
     await assert.rejects(signBytes(input, bytes, exercise(change)));
 });
+
+test("patches require an uninterrupted release history and never use bootstrap signing", async () => {
+  const patch = { ...input, version: "0.1.1" };
+  const args = { ...env, RELEASE_INPUTS: JSON.stringify(patch) };
+  assert.deepEqual(parseRelease(args), patch);
+  assert.throws(() => parseRelease({ ...args, AVATCADO_NPM_BOOTSTRAP: "sign" }));
+  for (const version of ["0.1.01", "0.1.1-beta", "0.2.0", "1.0.0"])
+    assert.throws(() =>
+      parseRelease({ ...args, RELEASE_INPUTS: JSON.stringify({ ...patch, version }) }),
+    );
+  const prior = document("0.1.0", true);
+  prior.versions["0.1.0"].dist.integrity =
+    "sha512-wd7HUPvVtRCTH+qqQ/0J66LLm9chhWlDYur6UmX1v/qsQOuT9SXwZ9Sut1IMbNfPTFMXS3TudkcXUIffp9wOag==";
+  assert.equal(await releaseState(patch, registry(prior)), "absent");
+  await assert.rejects(releaseState(patch, registry(document("0.1.0", true))));
+  await assert.rejects(releaseState(patch, registry(document())));
+  await assert.rejects(releaseState({ ...patch, version: "0.1.2" }, registry(prior)));
+  const live = structuredClone(prior);
+  live["dist-tags"].latest = patch.version;
+  const item = document("0.1.0", true).versions["0.1.0"];
+  item.version = patch.version;
+  item.dist.tarball = tarball.replace("0.1.0", "0.1.1");
+  item.dist.attestations.url = item.dist.attestations.url.replace("0.1.0", "0.1.1");
+  live.versions[patch.version] = item;
+  const fetchPatch = (url, options) =>
+    url === item.dist.tarball ? new Response(bytes) : registry(live)(url, options);
+  assert.equal(await releaseState(patch, fetchPatch), "present");
+  live["dist-tags"].latest = "0.1.0";
+  await assert.rejects(releaseState(patch, fetchPatch));
+  live.versions["0.1.2"] = item;
+  await assert.rejects(releaseState(patch, fetchPatch));
+});
+test("patch notes must start with the actual package version and include its prior release", () => {
+  const notes =
+    "# Changelog\n\n## Unreleased\n\n## 0.1.1\n\nSupport national fallback.\n\n## 0.1.0\n\nInitial release.\n";
+  checkCopy("@avatcado/mcp", notes, "0.1.1");
+  assert.throws(() => checkCopy("@avatcado/mcp", notes, "0.1.2"));
+  assert.throws(() =>
+    checkCopy("@avatcado/mcp", notes.replace("Support national fallback.", ""), "0.1.1"),
+  );
+  assert.throws(() => checkCopy("@avatcado/mcp", notes.replace("0.1.0", "0.1.2"), "0.1.1"));
+});
