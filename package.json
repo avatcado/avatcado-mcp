@@ -1,6 +1,6 @@
 {
   "name": "@avatcado/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local MCP server for Avatcado VAT, GST, EORI, rates, batches and webhook operations",
   "author": "Remco de Jongh",
   "license": "MIT",

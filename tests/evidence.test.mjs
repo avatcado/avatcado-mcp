@@ -147,3 +147,21 @@ test("contradictory status and delivery result requires reconciliation", async t
   const result = await run(t, "avatcado_test_webhook", {}, sample);
   assert.equal(result.outcome, "uncertain");
 });
+
+for (const [vatNumber, source] of [["ESA15075062", "aeat"], ["DK29765790", "skat"]]) {
+  for (const cached of [false, true]) {
+    const status = cached ? "cached" : "fallback";
+    test(source + " " + status + " retains the registry without claiming VIES confirmation", async t => {
+      const sample = structuredClone(fixture("fallback"));
+      const { data, meta } = sample.response.body;
+      Object.assign(data, { country_code: vatNumber.slice(0, 2), vat_number: vatNumber, company: null });
+      Object.assign(meta, { mode: null, source, source_status: status, cached, cached_at: cached ? data.requested_at : null });
+      const result = await run(t, vat, { vatNumber }, sample, live);
+      assert.equal(result.source, source);
+      assert.equal(result.sourceStatus, status);
+      assert.equal(result.outcome, "review");
+      assert.equal(result.hasConsultationNumber, false);
+      assert.equal(result.companyAvailable, false);
+    });
+  }
+}

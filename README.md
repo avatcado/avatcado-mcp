@@ -8,7 +8,7 @@
 
 Check VAT, GST and EORI registrations, compare VAT rates and inspect webhook delivery status from an MCP host. The server runs locally over standard input and output. It exposes eight read-only tools by default. Six optional actions require operator permission and a separate approval prompt for each call.
 
-This guide covers 0.1.0. These instructions use `@avatcado/mcp` directly. They require no MCP Registry listing. See the [local verification guide](CONTRIBUTING.md) for a source build.
+This guide covers 0.1.1. Until it is published, use the local build for the Spanish AEAT and Danish SKAT source names. These instructions use `@avatcado/mcp` directly. They require no MCP Registry listing. See the [local verification guide](CONTRIBUTING.md) for a source build.
 
 ## Try the offline demo
 
